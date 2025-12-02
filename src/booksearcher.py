@@ -293,20 +293,20 @@ class BookSearcher:
         self._display_header("📚 Welcome to BookSearcher! 📚")
         
         print("\nChoose what type of books you're looking for:")
-        print("\n1) 🎧 Audiobooks")
-        print("   Perfect for listening while commuting or doing other activities")
+        print("\n1) 📰 Magazines")
+        print("   Magazines for your reading pleasure")
         print("\n2) 📚 eBooks")
         print("   Digital books for your e-reader or tablet")
-        print("\n3) 🎧+📚 Both Formats")
-        print("   Search for both audiobooks and ebooks simultaneously")
+        print("\n3) 📰+📚 Both Formats")
+        print("   Search for both magazines and ebooks simultaneously")
         print("\n❌ Type 'q' to quit")
         
         choice = self._prompt_user("✨ Your choice", ['1', '2', '3'])
         
         choices = {
-            '1': ([self.tags['audiobooks']], "Audiobooks", "🎧"),
+            '1': ([self.tags['magazines']], "Magazines", "📰"),
             '2': ([self.tags['ebooks']], "eBook", "📚"),
-            '3': ([self.tags['audiobooks'], self.tags['ebooks']], "Audiobooks & eBooks", "🎧+📚")
+            '3': ([self.tags['magazines'], self.tags['ebooks']], "Magazines & eBooks", "📰+📚")
         }
         
         return choices[choice]
@@ -334,11 +334,11 @@ class BookSearcher:
                 args.list_cache, args.clear_cache, args.search_last, args.debug
             ]):
                 self.current_search = ' '.join(args.search_term)
-                self.current_kind = 'Audiobooks & eBooks'
+                self.current_kind = 'Magazines & eBooks'
                 self.current_protocol = None
                 
                 # Get tags for both types
-                tag_ids = [self.tags['audiobooks'], self.tags['ebooks']]
+                tag_ids = [self.tags['magazines'], self.tags['ebooks']]
                 
                 # Show searching animation
                 self.spinner.start()
@@ -712,8 +712,8 @@ class BookSearcher:
 
         # Get tag IDs based on kind argument
         tag_ids = []
-        if not args.kind or args.kind in ('audio', 'both'):
-            tag_ids.append(self.tags['audiobooks'])
+        if not args.kind or args.kind in ('mag','mags', 'both'):
+            tag_ids.append(self.tags['magazines'])
         if not args.kind or args.kind in ('book', 'both'):
             tag_ids.append(self.tags['ebooks'])
 
@@ -817,8 +817,8 @@ class BookSearcher:
 
             # Get tag IDs based on kind argument
             tag_ids = []
-            if not args.kind or args.kind in ('audio', 'both'):
-                tag_ids.append(self.tags['audiobooks'])
+            if not args.kind or args.kind in ('mag','mags','magazines', 'both'):
+                tag_ids.append(self.tags['magazines'])
             if not args.kind or args.kind in ('book', 'both'):
                 tag_ids.append(self.tags['ebooks'])
 
@@ -889,12 +889,12 @@ class BookSearcher:
                 await self.prowlarr.grab_release(result['guid'], result['indexerId'])
                 
                 protocol_icon = "📡" if result.get('protocol') == "usenet" else "🧲"
-                kind_icon = "🎧" if "audiobooks" in result.get('categories', []) else "📚"
+                kind_icon = "📰" if "magazines" in result.get('categories', []) else "📚"
                 
                 print("✨ Successfully sent to download client! ✨")
                 print("═" * 60)
                 print(f"📥 Title:          {result['title']}")
-                print(f"📚 Kind:          {kind_icon} {'Audiobook' if kind_icon == '🎧' else 'eBook'}")
+                print(f"📚 Kind:          {kind_icon} {'Magazine' if kind_icon == '📰' else 'eBook'}")
                 print(f"🔌 Protocol:      {protocol_icon} {result.get('protocol', 'N/A')}")
                 print(f"🔍 Indexer:       {result.get('indexer', 'N/A')}")
                 
@@ -1120,16 +1120,16 @@ class BookSearcher:
     def _get_kind_icon(kind: str) -> str:
         """Get icon for media kind"""
         icons = {
-            "audiobooks": "🎧",
-            "Audiobooks": "🎧",
+            "magazines": "📰",
+            "Magazines": "📰",
             "ebook": "📚",
             "eBook": "📚",
             "book": "📚",
-            "both": "🎧+📚",
-            "Audiobooks & eBooks": "🎧+📚",
-            None: "🎧+📚"  # Default to both icons
+            "both": "📰+📚",
+            "Magasinez & eBooks": "📰+📚",
+            None: "📰+📚"  # Default to both icons
         }
-        return icons.get(kind.lower() if isinstance(kind, str) else None, "🎧+📚")
+        return icons.get(kind.lower() if isinstance(kind, str) else None, "📰+📚")
 
     @staticmethod
     def _get_protocol_icon(protocol: Optional[str]) -> str:

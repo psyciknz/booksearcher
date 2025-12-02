@@ -174,13 +174,13 @@ class ProwlarrAPI:
             raise ProwlarrAPIError(f"Unexpected error: {str(e)}")
 
     async def get_tag_ids(self) -> Dict[str, int]:
-        """Get audiobooks and ebooks tag IDs"""
+        """Get magazines and ebooks tag IDs"""
         async with aiohttp.ClientSession(headers=self.headers) as session:
             async with session.get(f"{self.base_url}/api/v1/tag") as response:
                 tags = await response.json()
                 
-                audiobooks_tag = next(
-                    (tag for tag in tags if tag["label"].lower() == "audiobooks"),
+                magazines_tag = next(
+                    (tag for tag in tags if tag["label"].lower() == "magazines"),
                     None
                 )
                 ebooks_tag = next(
@@ -188,11 +188,11 @@ class ProwlarrAPI:
                     None
                 )
                 
-                if not audiobooks_tag or not ebooks_tag:
-                    raise ValueError("Required tags 'audiobooks' and/or 'ebooks' not found")
+                if not magazines_tag or not ebooks_tag:
+                    raise ValueError("Required tags 'magazines' and/or 'ebooks' not found")
                 
                 return {
-                    "audiobooks": audiobooks_tag["id"],
+                    "magazines": magazines_tag["id"],
                     "ebooks": ebooks_tag["id"]
                 }
 
@@ -230,6 +230,9 @@ class ProwlarrAPI:
             indexer_ids = await self.get_indexer_ids(tag_ids, protocol)
             if not indexer_ids:
                 raise ValueError(f"No matching indexers found for tags {tag_ids} and protocol {protocol}")
+            
+            #add indexer IDs to params rather than search all and then filter
+            params['indexerIds'] = ",".join(map(str, indexer_ids))
 
             results = await self._make_request("GET", "/api/v1/search", params=params)
             
@@ -275,7 +278,12 @@ class ProwlarrAPI:
         """Grab a release for download"""
         payload = {
             "guid": guid,
-            "indexerId": indexer_id
+            "indexerId": indexer_id,
+             "categories": [
+                {
+                "id": 7050
+                }
+            ]
         }
         
         async with aiohttp.ClientSession(headers=self.headers) as session:
